@@ -1,0 +1,4 @@
+emotion_venv/
+.vs_code/
+__pycache__/
+*.egg_info/
