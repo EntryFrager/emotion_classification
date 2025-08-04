@@ -1,3 +1,3 @@
-python3 -m venv ecg_venv
+python3 -m venv emotion_venv
 source emotion_venv/bin/activate
 pip install -r requirements.txt
