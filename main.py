@@ -6,7 +6,10 @@ from predict import test
 
 logging.set_verbosity_error()
 
-target_labels = {"anger": 0, "joy": 1, "optimism": 2, "sadness": 3}
+device = "cuda" if torch.cuda.is_available() else "cpu"
+print(f"Training will take on {device}")
+
+target_labels = {"unknown": -1, "anger": 0, "joy": 1, "optimism": 2, "sadness": 3}
 
 system_msg = (
     "You are a strict classification machine, not a conversational agent."
@@ -22,14 +25,14 @@ system_msg = (
 
 batch_size = 32
 
-dataset = EmotionDataset("cardiffnlp/tweet_eval", "emotion", system_msg)
-train_dataset, val_dataset, test_dataset = dataset.get_dataset()
-
-train_loader = torch.utils.data.DataLoader(train_dataset, batch_size=batch_size)
-val_loader = torch.utils.data.DataLoader(val_dataset, batch_size=batch_size)
-test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=batch_size)
-
-net = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct")
+net = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct").to(device)
 tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct")
 
-test(net, test_loader, tokenizer, system_msg, target_labels)
+dataset = EmotionDataset("cardiffnlp/tweet_eval", "emotion", system_msg, tokenizer)
+train_dataset, test_dataset, val_dataset = dataset.get_dataset()
+
+# train_loader = torch.utils.data.DataLoader(train_dataset, batch_size=batch_size)
+# val_loader = torch.utils.data.DataLoader(val_dataset, batch_size=batch_size)
+test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=batch_size)
+
+test(net, test_loader, target_labels, tokenizer)
